@@ -125,7 +125,7 @@ class OptionPrice:
         else: 
             return option_values[0,0]
     def ap(self):
-        S, K, r, sigma, delta, tau, N = self.S, self.K, self.r, self.sigma, self.delta, self.tau, self.N
+        S, K, r, sigma, delta, tau, N, show_nodes = self.S, self.K, self.r, self.sigma, self.delta, self.tau, self.N, self.show_nodes
         # Calculate parameters
         dt = tau / N
         u, d = self.model_params()
@@ -169,25 +169,26 @@ class OptionPrice:
         plt.grid()
         plt.show()
 
-# ---- Variable input -----
+if __name__ == "__main__":
+    # ---- Variable input -----
 
-# Alternative way to set time to expiration for 'real data'
-expiry_date = date.datetime(2026, 1, 16) + date.timedelta(days=1)
-today = date.datetime.today()
-t = (expiry_date - today).days / 365
-rf_ticker = yf.Ticker("%5EIRX")  # Risk-free interest rate   
-market_rf = rf_ticker.info["previousClose"]/100
+    # Alternative way to set time to expiration for 'real data'
+    expiry_date = date.datetime(2026, 1, 16) + date.timedelta(days=1)
+    today = date.datetime.today()
+    t = (expiry_date - today).days / 365
+    rf_ticker = yf.Ticker("%5EIRX")  # Risk-free interest rate   
+    market_rf = rf_ticker.info["previousClose"]/100
 
-spot =  41 # Current stock price
-strike =  40 # Strike price
-r = 0.08 # Risk-free interest rates
-sigma = 0.3   # Volatility of the underlying stock  
-delta = 0.1      # Continuous dividend yield
-tau =  1    # Time to expiration in years
-steps = 3   # Number of time steps in the binomial model (400 gets close to BSM)
-model = "fwd"  # (Optional) Model type: "crr" for Cox-Ross-Rubinstein, "jr" for Jarrow-Rudd, "fwd" for Forward price tree
-show_nodes = True  # (Optional) Set to True to display the full binomial tree of option prices
+    spot =  41 # Current stock price
+    strike =  40 # Strike price
+    r = 0.08 # Risk-free interest rates
+    sigma = 0.3   # Volatility of the underlying stock  
+    delta = 0.1      # Continuous dividend yield
+    tau =  1    # Time to expiration in years
+    steps = 3   # Number of time steps in the binomial model (400 gets close to BSM)
+    model = "fwd"  # (Optional) Model type: "crr" for Cox-Ross-Rubinstein, "jr" for Jarrow-Rudd, "fwd" for Forward price tree
+    show_nodes = True  # (Optional) Set to True to display the full binomial tree of option prices
 
-## Call method via: option.ec(), option.ep(), option.ac(), option.ap(), option.step_plot() (to see steps convergence)
-option = OptionPrice(spot, strike, r, sigma, delta, tau, steps, model, show_nodes)
-print(option.ac())
+    ## Call method via: option.ec(), option.ep(), option.ac(), option.ap(), option.step_plot() (to see steps convergence)
+    option = OptionPrice(spot, strike, r, sigma, delta, tau, steps, model, show_nodes)
+    print(option.ac())

@@ -7,7 +7,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
 import os
-data = pd.read_csv(os.path.join(os.getcwd(), "feds200628.csv"), skiprows=9)
+data = pd.read_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "feds200628.csv"), skiprows=9)
 data["Date"] = pd.to_datetime(data["Date"], format="%Y-%m-%d")
 data = data.set_index("Date").sort_index().dropna()
 data.head()

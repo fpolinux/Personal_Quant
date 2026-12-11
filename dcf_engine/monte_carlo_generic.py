@@ -19,7 +19,7 @@ def get_company_data(ticker):
     # Relevant fields
     revenue = info.get("totalRevenue", None) 
     ebitda = info.get("ebitda", None) 
-    net_debt = info.get("totalDebt", 0) - info.get("cash", 0) 
+    net_debt = (info.get("totalDebt") or 0) - (info.get("totalCash") or 0) 
     shares_outstanding = info.get("sharesOutstanding", None)
     company_name = info.get("longName", ticker)
     
@@ -48,6 +48,9 @@ def monte_carlo_dcf(base_revenue, shares, net_debt, n=20000):
     wacc_sd = cfg["model"]["wacc"]["sd"]
     term_g_mean = cfg["model"]["terminal_growth"]["mean"]
     term_g_sd = cfg["model"]["terminal_growth"]["sd"]
+    wacc_clamp = cfg["model"]["wacc"].get("clamp")
+    term_g_clamp = cfg["model"]["terminal_growth"].get("clamp")
+    skipped = 0
 
     for i in range(n):
         rev = base_revenue
@@ -56,6 +59,14 @@ def monte_carlo_dcf(base_revenue, shares, net_debt, n=20000):
         capex_pct = np.random.uniform(capex_low, capex_high)
         wacc = np.random.normal(wacc_mean, wacc_sd)
         term_g = np.random.normal(term_g_mean, term_g_sd)
+        if wacc_clamp:
+            wacc = float(np.clip(wacc, *wacc_clamp))
+        if term_g_clamp:
+            term_g = float(np.clip(term_g, *term_g_clamp))
+        # Gordon growth needs WACC > g; skip draws where the terminal value is undefined
+        if wacc <= term_g + 0.005:
+            skipped += 1
+            continue
 
         fcf_list = []
         fcf_undiscounted = []
@@ -78,6 +89,8 @@ def monte_carlo_dcf(base_revenue, shares, net_debt, n=20000):
         equity_value = enterprise_value - net_debt
         price_per_share = equity_value / shares
         simulated_prices.append(price_per_share)
+    if skipped:
+        print(f"Skipped {skipped} of {n} draws where WACC was within 0.5pp of terminal growth.")
     return simulated_prices
 
 cfg = load_config(sys.argv[1])
@@ -85,7 +98,7 @@ data = get_company_data(cfg['ticker'])
 
 # Main program
 if None in [data['revenue'], data['shares']]:
-    print(f"Could not retrieve enough financial data for {ticker}.")
+    print(f"Could not retrieve enough financial data for {cfg['ticker']}.")
 else:
     simulated_prices = monte_carlo_dcf(
         base_revenue=data['revenue'],

@@ -30,7 +30,7 @@ class BlackScholes:
     def put_price(self):
         d1 = self.d1()
         d2 = self.d2()
-        put_price = (self.K * np.exp(-self.r * self.T) * norm.cdf(-d2)) - (self.S * norm.cdf(-d1))
+        put_price = (self.K * np.exp(-self.r * self.T) * norm.cdf(-d2)) - (self.S * np.exp(-self.d * self.T) * norm.cdf(-d1))
         return put_price
     def iv(self, tol=1e-5, max_iterations=100):
         # Find IV via Newton-Raphson 
@@ -66,24 +66,25 @@ def rf_rate(t):
     return market_rf
 
 
-#print(black_scholes_call(86.29, 90 , t, three_month_rf(), 0.3905))  
-t =  (datetime.datetime(2026, 1, 16) - datetime.datetime.today()).days / 365  # Time to expiration in years
+if __name__ == "__main__":
+    #print(black_scholes_call(86.29, 90 , t, three_month_rf(), 0.3905))  
+    t =  (datetime.datetime(2026, 1, 16) - datetime.datetime.today()).days / 365  # Time to expiration in years
 
-print(f"The IV of the european call is: {BlackScholes(S=160,
-                   K=120,
-                   T=1,
-                   r=0.05,
-                   div=0.07,
-                   sigma=0.5,
-                   price=36.126).iv()}")
+    print(f"The IV of the european call is: {BlackScholes(S=160,
+                       K=120,
+                       T=1,
+                       r=0.05,
+                       div=0.07,
+                       sigma=0.5,
+                       price=36.126).iv()}")
 
-S = 40
-K_base = 10
-T = 1
-r = 0.05
-div = 0.07
-sigma = 0.5
+    S = 40
+    K_base = 10
+    T = 1
+    r = 0.05
+    div = 0.07
+    sigma = 0.5
 
 
-#v_t = 3*BlackScholes(S, K_base, T, r, div, sigma).call_price()-3*BlackScholes(S, K_base*2, T, r, div, sigma).call_price() + BlackScholes(S, K_base*3, T, r, div, sigma).call_price()- BlackScholes(S, K_base*4, T, r, div, sigma).call_price() + 3*BlackScholes(S, K_base*5, T, r, div, sigma).call_price() - 2*BlackScholes(S, K_base*6, T, r, div, sigma).call_price() + 10*np.exp(-r*T)- 40*np.exp(-div*T)
-#print(f"The price of v_t = ${v_t}")
+    #v_t = 3*BlackScholes(S, K_base, T, r, div, sigma).call_price()-3*BlackScholes(S, K_base*2, T, r, div, sigma).call_price() + BlackScholes(S, K_base*3, T, r, div, sigma).call_price()- BlackScholes(S, K_base*4, T, r, div, sigma).call_price() + 3*BlackScholes(S, K_base*5, T, r, div, sigma).call_price() - 2*BlackScholes(S, K_base*6, T, r, div, sigma).call_price() + 10*np.exp(-r*T)- 40*np.exp(-div*T)
+    #print(f"The price of v_t = ${v_t}")
