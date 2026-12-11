@@ -1,20 +1,18 @@
-import yfinance as yf
+## Estimate a stock's beta against the S&P 500 (SPY) from daily log returns.
+## beta = cov(r_stock, r_market) / var(r_market)
+import sys
 import numpy as np
+import yfinance as yf
 
-def historical_prices(stock):
-    ticker = yf.download(stock, start = "2024-10-08", end="2025-10-08")
-    return ticker   
+def log_returns(tickers, start, end):
+    prices = yf.download(tickers, start=start, end=end, auto_adjust=True, progress=False)["Close"]
+    return np.log(prices / prices.shift(1)).dropna()
 
+def beta(stock, market="SPY", start="2024-10-08", end="2025-10-08"):
+    r = log_returns([stock, market], start, end)
+    cov = np.cov(r[stock], r[market])
+    return cov[0, 1] / cov[1, 1]
 
-stock_prices = historical_prices("ardt")
-stock_returns = np.log(stock_prices/stock_prices.shift(1))
-std_dev_stock = stock_returns.std()
-
-spy_prices = historical_prices("spy")
-spy_returns = np.log(spy_prices/spy_prices.shift(1))
-std_dev_spy = spy_returns.std()
-sigma_i = std_dev_stock*np.sqrt(252)
-sigma_m = std_dev_spy * np.sqrt(252)
-print(sigma_i, sigma_m)
-beta = 0.237 * sigma_i/sigma_m
-print(beta)
+if __name__ == "__main__":
+    stock = sys.argv[1] if len(sys.argv) > 1 else "ARDT"
+    print(f"Beta of {stock} vs SPY: {beta(stock.upper()):.3f}")

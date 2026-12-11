@@ -3,7 +3,9 @@ import numpy as np
 from math import exp
 
 # Load and preprocess data
-excel_file = r"C:\Users\nansh\Downloads\jifti0y4i6duvqnz.xlsx"
+import sys
+# Usage: python forward_from_parity.py path/to/option_prices.xlsx
+excel_file = sys.argv[1]
 df_raw = pd.read_excel(excel_file, sheet_name='Raw Data')
 
 # Select and rename columns
@@ -50,7 +52,7 @@ risk_free_rate = 0.05
 merged['forward_price'] = (
     merged['strike'] / 1000 + 
     np.exp(risk_free_rate * merged['ttm_call']) * 
-    (merged['mid_call'] - merged['mid_put'])byh
+    (merged['mid_call'] - merged['mid_put'])
 )
 
 print(merged[['exp', 'strike', 'forward_price']])
